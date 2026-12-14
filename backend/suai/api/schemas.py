@@ -346,8 +346,14 @@ class OverviewOut(BaseModel):
 
 
 class ReadingIn(BaseModel):
-    ts: datetime
-    value: float = Field(ge=0, le=100, description="Volumetric water content, %")
+    ts: datetime = Field(description="Measurement time; naive values are read as UTC")
+    vwc_pct: float = Field(ge=0, le=100, description="Volumetric water content, %")
+    battery_pct: float | None = Field(default=None, ge=0, le=100)
+    signal_dbm: float | None = Field(default=None, ge=-150, le=0)
+
+
+class ReadingsIn(BaseModel):
+    readings: list[ReadingIn] = Field(min_length=1, max_length=5000)
 
 
 class IngestResult(BaseModel):

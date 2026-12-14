@@ -389,6 +389,15 @@ def water_analytics(s: DB, farm_id: int, days: Annotated[int, Query(ge=1, le=28)
                                previous_total_m3=round(sum(x.previous_total_m3 for x in out), 1))
 
 
+def require_ingest_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
+    """Authenticate sensor ingestion before the request body is validated."""
+    key = get_settings().ingest_key
+    if not key:
+        raise HTTPException(503, "Ingestion disabled: SUAI_INGEST_KEY is not configured")
+    if not x_api_key or not hmac.compare_digest(x_api_key.encode(), key.encode()):
+        raise HTTPException(401, "Invalid API key")
+
+
 # ------------------------------------------------------------------ weather
 
 @router.get("/weather",
@@ -422,10 +431,10 @@ def weather(s: DB, farm_id: int, hours_back: Annotated[int, Query(ge=0, le=24 * 
 
 
 @router.post("/weather/sync",
-    summary="Pull weather from Open-Meteo (live mode only)",
+    summary="Pull weather from Open-Meteo (live mode only, X-API-Key)",
     response_model=S.ComponentHealth, tags=["weather"])
-def weather_sync(s: DB, farm_id: int):
-    """Pull hourly weather from Open-Meteo (live mode only)."""
+def weather_sync(s: DB, farm_id: int, _: Annotated[None, Depends(require_ingest_key)]):
+    """Pull hourly weather from Open-Meteo (live mode only). Requires `X-API-Key`."""
     from ..models import WeatherHour
     from ..weather.open_meteo import fetch_hourly
 
@@ -481,25 +490,29 @@ def list_sensors(s: DB, farm_id: int | None = None):
     summary="Ingest soil-moisture readings (X-API-Key)",
     response_model=S.IngestResult, tags=["sensors"],
              status_code=201)
-def ingest_readings(code: str, body: list[S.ReadingIn], s: DB,
-                    x_api_key: Annotated[str | None, Header()] = None):
+def ingest_readings(code: str, body: S.ReadingsIn, s: DB, _: Annotated[None, Depends(require_ingest_key)]):
     """Ingest soil-moisture readings. Requires the `X-API-Key` header
     (configured with SUAI_INGEST_KEY). Disabled when no key is configured."""
-    key = get_settings().ingest_key
-    if not key:
-        raise HTTPException(503, "Ingestion disabled: SUAI_INGEST_KEY is not configured")
-    if not x_api_key or not hmac.compare_digest(x_api_key, key):
-        raise HTTPException(401, "Invalid API key")
     sensor = s.scalar(select(Sensor).where(Sensor.code == code))
     if not sensor:
         raise HTTPException(404, "Sensor not found")
-    if len(body) > 5000:
-        raise HTTPException(413, "At most 5000 readings per request")
-    for r in body:
+    latest_allowed = svc.now_naive() + timedelta(minutes=10)  # tolerate small clock skew
+    rows = []
+    for r in body.readings:
         ts = r.ts.astimezone(UTC).replace(tzinfo=None) if r.ts.tzinfo else r.ts
-        s.add(SensorReading(sensor_id=sensor.id, ts=ts, value=r.value))
+        if ts > latest_allowed:
+            raise HTTPException(422, f"Reading timestamp {r.ts.isoformat()} is in the future")
+        rows.append((ts, r))
+    for ts, r in rows:
+        s.add(SensorReading(sensor_id=sensor.id, ts=ts, value=r.vwc_pct))
+    # Device health comes from the newest reading that reports it.
+    newest = max(rows, key=lambda x: x[0])[1]
+    if newest.battery_pct is not None:
+        sensor.battery_pct = newest.battery_pct
+    if newest.signal_dbm is not None:
+        sensor.signal_dbm = newest.signal_dbm
     s.commit()
-    return S.IngestResult(accepted=len(body))
+    return S.IngestResult(accepted=len(rows))
 
 
 # ------------------------------------------------------------------ AI

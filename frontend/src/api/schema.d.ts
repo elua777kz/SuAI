@@ -235,8 +235,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Pull weather from Open-Meteo (live mode only)
-         * @description Pull hourly weather from Open-Meteo (live mode only).
+         * Pull weather from Open-Meteo (live mode only, X-API-Key)
+         * @description Pull hourly weather from Open-Meteo (live mode only). Requires `X-API-Key`.
          */
         post: operations["weather_sync_api_v1_weather_sync_post"];
         delete?: never;
@@ -901,13 +901,23 @@ export interface components {
             /**
              * Ts
              * Format: date-time
+             * @description Measurement time; naive values are read as UTC
              */
             ts: string;
             /**
-             * Value
+             * Vwc Pct
              * @description Volumetric water content, %
              */
-            value: number;
+            vwc_pct: number;
+            /** Battery Pct */
+            battery_pct?: number | null;
+            /** Signal Dbm */
+            signal_dbm?: number | null;
+        };
+        /** ReadingsIn */
+        ReadingsIn: {
+            /** Readings */
+            readings: components["schemas"]["ReadingIn"][];
         };
         /** RecommendationOut */
         RecommendationOut: {
@@ -1510,7 +1520,9 @@ export interface operations {
             query: {
                 farm_id: number;
             };
-            header?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1580,7 +1592,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReadingIn"][];
+                "application/json": components["schemas"]["ReadingsIn"];
             };
         };
         responses: {

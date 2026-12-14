@@ -1,6 +1,6 @@
 <p><img src="docs/logo.svg" alt="SuAI" height="40"></p>
 
-**SuAI** is an open-source irrigation intelligence platform. It combines a FAO-56 root-zone
+**SuAI** is an open-source irrigation intelligence platform (**early-stage MVP, v0.1.0**). It combines a FAO-56 root-zone
 water balance, soil-moisture telemetry and an experimental ML forecaster in a dense,
 dark, instrument-style dashboard built for daily operational decisions: *which field
 needs water, how much, and when*.
@@ -71,7 +71,7 @@ Environment variables, all prefixed `SUAI_` (see `backend/.env.example`):
 |---|---|---|
 | `SUAI_MODE` | `demo` | `demo` seeds synthetic data and freezes the clock; `live` uses the real clock and Open-Meteo |
 | `SUAI_DATABASE_URL` | `sqlite:///./suai.db` | SQLAlchemy URL |
-| `SUAI_INGEST_KEY` | *(empty)* | Shared secret for sensor ingestion; ingestion is disabled while empty |
+| `SUAI_INGEST_KEY` | *(empty)* | Shared secret (`X-API-Key`) for the write endpoints: sensor ingestion and weather sync. They are disabled while it is empty |
 | `SUAI_STATIC_DIR` | `../frontend/dist` | Built frontend to serve at `/` |
 
 ### Sensor ingestion
@@ -104,6 +104,12 @@ cd frontend && npm run typecheck && npm test && npm run build
 - [Design system](docs/design-system.md): tokens, typography, layout, widgets, chart conventions
 - [Frontend architecture](docs/frontend-architecture.md)
 - [Accessibility](docs/accessibility.md)
+- [Roadmap](ROADMAP.md)
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), the
+[Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md).
 
 ## Limitations
 

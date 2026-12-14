@@ -87,19 +87,31 @@ def test_activity_and_overview(client):
 
 
 def test_ingest_requires_key(client):
-    body = [{"ts": "2026-07-20T09:30:00Z", "value": 24.5}]
+    body = {"readings": [{"ts": "2026-07-20T08:30:00Z", "vwc_pct": 24.5, "battery_pct": 81, "signal_dbm": -71}]}
     assert client.post("/api/v1/sensors/F-01-SM10/readings", json=body).status_code == 401
+    # authentication is checked before the body is validated
+    assert client.post("/api/v1/sensors/F-01-SM10/readings", json={"readings": []}).status_code == 401
     r = client.post("/api/v1/sensors/F-01-SM10/readings", json=body, headers={"X-API-Key": "wrong"})
     assert r.status_code == 401
     r = client.post("/api/v1/sensors/F-01-SM10/readings", json=body, headers={"X-API-Key": "test-key"})
     assert r.status_code == 201 and r.json()["accepted"] == 1
-    bad = [{"ts": "2026-07-20T09:30:00Z", "value": 140}]
-    r = client.post("/api/v1/sensors/F-01-SM10/readings", json=bad, headers={"X-API-Key": "test-key"})
-    assert r.status_code == 422
+    sensor = next(x for x in client.get("/api/v1/sensors").json() if x["code"] == "F-01-SM10")
+    assert sensor["battery_pct"] == 81 and sensor["signal_dbm"] == -71
+    h = {"X-API-Key": "test-key"}
+    url = "/api/v1/sensors/F-01-SM10/readings"
+    def post(readings):
+        return client.post(url, json={"readings": readings}, headers=h).status_code
+
+    assert post([{"ts": "2026-07-20T08:30:00Z", "vwc_pct": 140}]) == 422  # out of range
+    assert post([]) == 422  # empty batch
+    assert post([{"ts": "2026-07-21T09:00:00Z", "vwc_pct": 20}]) == 422  # future timestamp
+    assert client.post("/api/v1/sensors/NOPE/readings", json=body, headers=h).status_code == 404
 
 
 def test_weather_sync_disabled_in_demo(client):
-    assert client.post("/api/v1/weather/sync", params={"farm_id": 1}).status_code == 409
+    assert client.post("/api/v1/weather/sync", params={"farm_id": 1}).status_code == 401
+    r = client.post("/api/v1/weather/sync", params={"farm_id": 1}, headers={"X-API-Key": "test-key"})
+    assert r.status_code == 409
 
 
 def test_weather_source_independent_of_window(client):

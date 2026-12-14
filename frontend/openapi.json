@@ -660,8 +660,8 @@
         "tags": [
           "weather"
         ],
-        "summary": "Pull weather from Open-Meteo (live mode only)",
-        "description": "Pull hourly weather from Open-Meteo (live mode only).",
+        "summary": "Pull weather from Open-Meteo (live mode only, X-API-Key)",
+        "description": "Pull hourly weather from Open-Meteo (live mode only). Requires `X-API-Key`.",
         "operationId": "weather_sync_api_v1_weather_sync_post",
         "parameters": [
           {
@@ -671,6 +671,22 @@
             "schema": {
               "type": "integer",
               "title": "Farm Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
             }
           }
         ],
@@ -791,11 +807,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/ReadingIn"
-                },
-                "title": "Body"
+                "$ref": "#/components/schemas/ReadingsIn"
               }
             }
           }
@@ -2564,22 +2576,67 @@
           "ts": {
             "type": "string",
             "format": "date-time",
-            "title": "Ts"
+            "title": "Ts",
+            "description": "Measurement time; naive values are read as UTC"
           },
-          "value": {
+          "vwc_pct": {
             "type": "number",
             "maximum": 100.0,
             "minimum": 0.0,
-            "title": "Value",
+            "title": "Vwc Pct",
             "description": "Volumetric water content, %"
+          },
+          "battery_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Pct"
+          },
+          "signal_dbm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.0,
+                "minimum": -150.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signal Dbm"
           }
         },
         "type": "object",
         "required": [
           "ts",
-          "value"
+          "vwc_pct"
         ],
         "title": "ReadingIn"
+      },
+      "ReadingsIn": {
+        "properties": {
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingIn"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Readings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "readings"
+        ],
+        "title": "ReadingsIn"
       },
       "RecommendationOut": {
         "properties": {
