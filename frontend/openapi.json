@@ -1,0 +1,3132 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SuAI API",
+    "description": "Irrigation intelligence: FAO-56 water balance, sensor telemetry and experimental ML forecasting. All volumes in m³, depths in mm, times in UTC.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/meta": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Application version, mode and demo-data notice",
+        "operationId": "meta_api_v1_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Status of API, database, weather provider and sensor ingest",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/farms": {
+      "get": {
+        "tags": [
+          "farms"
+        ],
+        "summary": "List farms",
+        "operationId": "list_farms_api_v1_farms_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FarmOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Farms Api V1 Farms Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/farms/{farm_id}": {
+      "get": {
+        "tags": [
+          "farms"
+        ],
+        "summary": "Get one farm",
+        "operationId": "get_farm_api_v1_farms__farm_id__get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fields": {
+      "get": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "List fields with current status and depletion",
+        "operationId": "list_fields_api_v1_fields_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldSummary"
+                  },
+                  "title": "Response List Fields Api V1 Fields Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fields/{field_id}": {
+      "get": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Field detail: crop stage, soil, root zone, sensors",
+        "operationId": "get_field_api_v1_fields__field_id__get",
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Field Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fields/{field_id}/moisture": {
+      "get": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Hourly soil moisture by sensor depth",
+        "operationId": "field_moisture_api_v1_fields__field_id__moisture_get",
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Field Id"
+            }
+          },
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1440,
+              "minimum": 6,
+              "default": 168,
+              "title": "Hours"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoistureOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fields/{field_id}/water-balance": {
+      "get": {
+        "tags": [
+          "fields"
+        ],
+        "summary": "Daily FAO-56 root-zone water balance and forecast",
+        "operationId": "field_water_balance_api_v1_fields__field_id__water_balance_get",
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Field Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 56,
+              "minimum": 3,
+              "default": 30,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "ahead",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 7,
+              "minimum": 0,
+              "default": 7,
+              "title": "Ahead"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterBalanceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fields/{field_id}/recommendation": {
+      "get": {
+        "tags": [
+          "irrigation"
+        ],
+        "summary": "Deterministic irrigation recommendation",
+        "operationId": "field_recommendation_api_v1_fields__field_id__recommendation_get",
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Field Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/irrigation/heatmap": {
+      "get": {
+        "tags": [
+          "irrigation"
+        ],
+        "summary": "Hourly irrigation activity matrix with rain and gaps",
+        "operationId": "irrigation_heatmap_api_v1_irrigation_heatmap_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Farm Id"
+            }
+          },
+          {
+            "name": "field_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Field Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 56,
+              "minimum": 1,
+              "default": 14,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatmapOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/irrigation/events": {
+      "get": {
+        "tags": [
+          "irrigation"
+        ],
+        "summary": "Irrigation events",
+        "operationId": "irrigation_event_list_api_v1_irrigation_events_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm Id"
+            }
+          },
+          {
+            "name": "field_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Field Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 56,
+              "minimum": 1,
+              "default": 14,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IrrigationEventOut"
+                  },
+                  "title": "Response Irrigation Event List Api V1 Irrigation Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/water": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Applied water by day and field versus budget",
+        "operationId": "water_analytics_api_v1_analytics_water_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Farm Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 28,
+              "minimum": 1,
+              "default": 14,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterAnalyticsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/weather": {
+      "get": {
+        "tags": [
+          "weather"
+        ],
+        "summary": "Hourly and daily weather with ET₀",
+        "operationId": "weather_api_v1_weather_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Farm Id"
+            }
+          },
+          {
+            "name": "hours_back",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1344,
+              "minimum": 0,
+              "default": 48,
+              "title": "Hours Back"
+            }
+          },
+          {
+            "name": "hours_ahead",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 168,
+              "minimum": 0,
+              "default": 72,
+              "title": "Hours Ahead"
+            }
+          },
+          {
+            "name": "days_back",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 56,
+              "minimum": 1,
+              "default": 14,
+              "title": "Days Back"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/weather/sync": {
+      "post": {
+        "tags": [
+          "weather"
+        ],
+        "summary": "Pull weather from Open-Meteo (live mode only)",
+        "description": "Pull hourly weather from Open-Meteo (live mode only).",
+        "operationId": "weather_sync_api_v1_weather_sync_post",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComponentHealth"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sensors": {
+      "get": {
+        "tags": [
+          "sensors"
+        ],
+        "summary": "Sensors with freshness, battery and signal",
+        "operationId": "list_sensors_api_v1_sensors_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SensorOut"
+                  },
+                  "title": "Response List Sensors Api V1 Sensors Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sensors/{code}/readings": {
+      "post": {
+        "tags": [
+          "sensors"
+        ],
+        "summary": "Ingest soil-moisture readings (X-API-Key)",
+        "description": "Ingest soil-moisture readings. Requires the `X-API-Key` header\n(configured with SUAI_INGEST_KEY). Disabled when no key is configured.",
+        "operationId": "ingest_readings_api_v1_sensors__code__readings_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReadingIn"
+                },
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/fields/{field_id}/analysis": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Decision support: FAO-56 vs experimental ML forecast",
+        "operationId": "ai_analysis_api_v1_ai_fields__field_id__analysis_get",
+        "parameters": [
+          {
+            "name": "field_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Field Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiAnalysisOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activity": {
+      "get": {
+        "tags": [
+          "activity"
+        ],
+        "summary": "Activity log",
+        "operationId": "activity_api_v1_activity_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Farm Id"
+            }
+          },
+          {
+            "name": "field_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Field Id"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActivityOut"
+                  },
+                  "title": "Response Activity Api V1 Activity Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "tags": [
+          "farms"
+        ],
+        "summary": "Farm overview aggregates",
+        "operationId": "overview_api_v1_overview_get",
+        "parameters": [
+          {
+            "name": "farm_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Farm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivityOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ts": {
+            "type": "string",
+            "title": "Ts"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Level"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "field_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ts",
+          "level",
+          "category",
+          "field_id",
+          "code",
+          "params"
+        ],
+        "title": "ActivityOut"
+      },
+      "AiAnalysisOut": {
+        "properties": {
+          "field_id": {
+            "type": "integer",
+            "title": "Field Id"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "data_fingerprint": {
+            "type": "string",
+            "title": "Data Fingerprint"
+          },
+          "validation_status": {
+            "type": "string",
+            "enum": [
+              "validated",
+              "not_better_than_baseline",
+              "insufficient_data"
+            ],
+            "title": "Validation Status"
+          },
+          "trained_through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trained Through"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/ModelMetric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionPoint"
+            },
+            "type": "array",
+            "title": "Predictions"
+          },
+          "backtest": {
+            "items": {
+              "$ref": "#/components/schemas/BacktestOut"
+            },
+            "type": "array",
+            "title": "Backtest"
+          },
+          "data_quality": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Data Quality"
+          },
+          "explanation": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Explanation",
+            "description": "Template-generated, deterministic explanation codes"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "model",
+          "model_version",
+          "data_fingerprint",
+          "validation_status",
+          "trained_through",
+          "metrics",
+          "predictions",
+          "backtest",
+          "data_quality",
+          "explanation",
+          "limitations"
+        ],
+        "title": "AiAnalysisOut"
+      },
+      "BacktestOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "actual": {
+            "type": "number",
+            "title": "Actual"
+          },
+          "predicted": {
+            "type": "number",
+            "title": "Predicted"
+          },
+          "baseline": {
+            "type": "number",
+            "title": "Baseline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "actual",
+          "predicted",
+          "baseline"
+        ],
+        "title": "BacktestOut"
+      },
+      "BalanceDayOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "is_forecast": {
+            "type": "boolean",
+            "title": "Is Forecast"
+          },
+          "et0": {
+            "type": "number",
+            "title": "Et0"
+          },
+          "kc": {
+            "type": "number",
+            "title": "Kc"
+          },
+          "etc": {
+            "type": "number",
+            "title": "Etc"
+          },
+          "etc_adj": {
+            "type": "number",
+            "title": "Etc Adj"
+          },
+          "ks": {
+            "type": "number",
+            "title": "Ks"
+          },
+          "precipitation": {
+            "type": "number",
+            "title": "Precipitation"
+          },
+          "effective_rain": {
+            "type": "number",
+            "title": "Effective Rain"
+          },
+          "irrigation_mm": {
+            "type": "number",
+            "title": "Irrigation Mm"
+          },
+          "depletion": {
+            "type": "number",
+            "title": "Depletion"
+          },
+          "taw": {
+            "type": "number",
+            "title": "Taw"
+          },
+          "raw": {
+            "type": "number",
+            "title": "Raw"
+          },
+          "root_depth_m": {
+            "type": "number",
+            "title": "Root Depth M"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "theta_sensor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theta Sensor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "is_forecast",
+          "et0",
+          "kc",
+          "etc",
+          "etc_adj",
+          "ks",
+          "precipitation",
+          "effective_rain",
+          "irrigation_mm",
+          "depletion",
+          "taw",
+          "raw",
+          "root_depth_m",
+          "stage",
+          "theta_sensor"
+        ],
+        "title": "BalanceDayOut"
+      },
+      "ComponentHealth": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "down",
+              "unknown"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "ComponentHealth"
+      },
+      "FarmOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "elevation_m": {
+            "type": "number",
+            "title": "Elevation M"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "is_demo": {
+            "type": "boolean",
+            "title": "Is Demo"
+          },
+          "field_count": {
+            "type": "integer",
+            "title": "Field Count"
+          },
+          "total_area_ha": {
+            "type": "number",
+            "title": "Total Area Ha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "region",
+          "latitude",
+          "longitude",
+          "elevation_m",
+          "timezone",
+          "is_demo",
+          "field_count",
+          "total_area_ha"
+        ],
+        "title": "FarmOut"
+      },
+      "FieldDetail": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "farm_id": {
+            "type": "integer",
+            "title": "Farm Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "crop": {
+            "type": "string",
+            "title": "Crop"
+          },
+          "soil": {
+            "type": "string",
+            "title": "Soil"
+          },
+          "area_ha": {
+            "type": "number",
+            "title": "Area Ha"
+          },
+          "irrigation_method": {
+            "type": "string",
+            "title": "Irrigation Method"
+          },
+          "planting_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Planting Date"
+          },
+          "flow_rate_m3h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Rate M3H"
+          },
+          "daily_water_budget_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Water Budget M3"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "days_after_planting": {
+            "type": "integer",
+            "title": "Days After Planting"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "optimal",
+              "attention",
+              "critical"
+            ],
+            "title": "Status"
+          },
+          "status_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Reasons"
+          },
+          "moisture_status": {
+            "type": "string",
+            "enum": [
+              "dry",
+              "optimal",
+              "excessive",
+              "unknown"
+            ],
+            "title": "Moisture Status"
+          },
+          "theta_now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theta Now",
+            "description": "Root-zone volumetric water content, %"
+          },
+          "depletion_mm": {
+            "type": "number",
+            "title": "Depletion Mm"
+          },
+          "depletion_source": {
+            "type": "string",
+            "enum": [
+              "sensor",
+              "model"
+            ],
+            "title": "Depletion Source"
+          },
+          "raw_mm": {
+            "type": "number",
+            "title": "Raw Mm"
+          },
+          "taw_mm": {
+            "type": "number",
+            "title": "Taw Mm"
+          },
+          "ks": {
+            "type": "number",
+            "title": "Ks"
+          },
+          "farm_name": {
+            "type": "string",
+            "title": "Farm Name"
+          },
+          "kc": {
+            "type": "number",
+            "title": "Kc"
+          },
+          "root_depth_m": {
+            "type": "number",
+            "title": "Root Depth M"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          },
+          "theta_fc": {
+            "type": "number",
+            "title": "Theta Fc",
+            "description": "%"
+          },
+          "theta_wp": {
+            "type": "number",
+            "title": "Theta Wp",
+            "description": "%"
+          },
+          "theta_refill": {
+            "type": "number",
+            "title": "Theta Refill",
+            "description": "Refill point (θFC − RAW), %"
+          },
+          "depletion_model_mm": {
+            "type": "number",
+            "title": "Depletion Model Mm"
+          },
+          "depletion_sensor_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depletion Sensor Mm"
+          },
+          "sensors_used": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sensors Used"
+          },
+          "sensors": {
+            "items": {
+              "$ref": "#/components/schemas/SensorOut"
+            },
+            "type": "array",
+            "title": "Sensors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "farm_id",
+          "code",
+          "name",
+          "crop",
+          "soil",
+          "area_ha",
+          "irrigation_method",
+          "planting_date",
+          "flow_rate_m3h",
+          "daily_water_budget_m3",
+          "latitude",
+          "longitude",
+          "stage",
+          "days_after_planting",
+          "status",
+          "status_reasons",
+          "moisture_status",
+          "theta_now",
+          "depletion_mm",
+          "depletion_source",
+          "raw_mm",
+          "taw_mm",
+          "ks",
+          "farm_name",
+          "kc",
+          "root_depth_m",
+          "p",
+          "theta_fc",
+          "theta_wp",
+          "theta_refill",
+          "depletion_model_mm",
+          "depletion_sensor_mm",
+          "sensors_used",
+          "sensors"
+        ],
+        "title": "FieldDetail"
+      },
+      "FieldSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "farm_id": {
+            "type": "integer",
+            "title": "Farm Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "crop": {
+            "type": "string",
+            "title": "Crop"
+          },
+          "soil": {
+            "type": "string",
+            "title": "Soil"
+          },
+          "area_ha": {
+            "type": "number",
+            "title": "Area Ha"
+          },
+          "irrigation_method": {
+            "type": "string",
+            "title": "Irrigation Method"
+          },
+          "planting_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Planting Date"
+          },
+          "flow_rate_m3h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Rate M3H"
+          },
+          "daily_water_budget_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Water Budget M3"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "days_after_planting": {
+            "type": "integer",
+            "title": "Days After Planting"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "optimal",
+              "attention",
+              "critical"
+            ],
+            "title": "Status"
+          },
+          "status_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Reasons"
+          },
+          "moisture_status": {
+            "type": "string",
+            "enum": [
+              "dry",
+              "optimal",
+              "excessive",
+              "unknown"
+            ],
+            "title": "Moisture Status"
+          },
+          "theta_now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theta Now",
+            "description": "Root-zone volumetric water content, %"
+          },
+          "depletion_mm": {
+            "type": "number",
+            "title": "Depletion Mm"
+          },
+          "depletion_source": {
+            "type": "string",
+            "enum": [
+              "sensor",
+              "model"
+            ],
+            "title": "Depletion Source"
+          },
+          "raw_mm": {
+            "type": "number",
+            "title": "Raw Mm"
+          },
+          "taw_mm": {
+            "type": "number",
+            "title": "Taw Mm"
+          },
+          "ks": {
+            "type": "number",
+            "title": "Ks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "farm_id",
+          "code",
+          "name",
+          "crop",
+          "soil",
+          "area_ha",
+          "irrigation_method",
+          "planting_date",
+          "flow_rate_m3h",
+          "daily_water_budget_m3",
+          "latitude",
+          "longitude",
+          "stage",
+          "days_after_planting",
+          "status",
+          "status_reasons",
+          "moisture_status",
+          "theta_now",
+          "depletion_mm",
+          "depletion_source",
+          "raw_mm",
+          "taw_mm",
+          "ks"
+        ],
+        "title": "FieldSummary"
+      },
+      "FieldUsage": {
+        "properties": {
+          "field_id": {
+            "type": "integer",
+            "title": "Field Id"
+          },
+          "field_code": {
+            "type": "string",
+            "title": "Field Code"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/UsageDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "total_m3": {
+            "type": "number",
+            "title": "Total M3"
+          },
+          "previous_total_m3": {
+            "type": "number",
+            "title": "Previous Total M3"
+          },
+          "daily_budget_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Budget M3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "field_code",
+          "days",
+          "total_m3",
+          "previous_total_m3",
+          "daily_budget_m3"
+        ],
+        "title": "FieldUsage"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "down"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Mode"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ComponentHealth"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "latest_sensor_reading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Sensor Reading"
+          },
+          "latest_weather_sync": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Weather Sync"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "mode",
+          "components",
+          "latest_sensor_reading",
+          "latest_weather_sync"
+        ],
+        "title": "Health"
+      },
+      "HeatmapCell": {
+        "properties": {
+          "hour": {
+            "type": "integer",
+            "title": "Hour"
+          },
+          "volume_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume M3",
+            "description": "null = no data for this hour"
+          },
+          "rain_mm": {
+            "type": "number",
+            "title": "Rain Mm"
+          },
+          "sensor_gap": {
+            "type": "boolean",
+            "title": "Sensor Gap"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hour",
+          "volume_m3",
+          "rain_mm",
+          "sensor_gap"
+        ],
+        "title": "HeatmapCell"
+      },
+      "HeatmapDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          },
+          "total_m3": {
+            "type": "number",
+            "title": "Total M3"
+          },
+          "event_count": {
+            "type": "integer",
+            "title": "Event Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "cells",
+          "total_m3",
+          "event_count"
+        ],
+        "title": "HeatmapDay"
+      },
+      "HeatmapOut": {
+        "properties": {
+          "field_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Id"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "max_volume_m3": {
+            "type": "number",
+            "title": "Max Volume M3"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "days",
+          "max_volume_m3",
+          "timezone"
+        ],
+        "title": "HeatmapOut"
+      },
+      "IngestResult": {
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted"
+        ],
+        "title": "IngestResult"
+      },
+      "IrrigationEventOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "field_id": {
+            "type": "integer",
+            "title": "Field Id"
+          },
+          "field_code": {
+            "type": "string",
+            "title": "Field Code"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "volume_m3": {
+            "type": "number",
+            "title": "Volume M3"
+          },
+          "duration_h": {
+            "type": "number",
+            "title": "Duration H"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "field_id",
+          "field_code",
+          "start",
+          "end",
+          "volume_m3",
+          "duration_h",
+          "source"
+        ],
+        "title": "IrrigationEventOut"
+      },
+      "Meta": {
+        "properties": {
+          "app": {
+            "type": "string",
+            "title": "App",
+            "default": "SuAI"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ],
+            "title": "Mode"
+          },
+          "now": {
+            "type": "string",
+            "title": "Now",
+            "description": "Server clock (frozen scenario time in demo mode), UTC"
+          },
+          "data_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "mode",
+          "now",
+          "data_notice"
+        ],
+        "title": "Meta"
+      },
+      "ModelMetric": {
+        "properties": {
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "mae": {
+            "type": "number",
+            "title": "Mae"
+          },
+          "rmse": {
+            "type": "number",
+            "title": "Rmse"
+          },
+          "baseline_mae": {
+            "type": "number",
+            "title": "Baseline Mae"
+          },
+          "skill": {
+            "type": "number",
+            "title": "Skill"
+          },
+          "n_train": {
+            "type": "integer",
+            "title": "N Train"
+          },
+          "n_validation": {
+            "type": "integer",
+            "title": "N Validation"
+          },
+          "interval95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval95"
+          }
+        },
+        "type": "object",
+        "required": [
+          "horizon_days",
+          "mae",
+          "rmse",
+          "baseline_mae",
+          "skill",
+          "n_train",
+          "n_validation",
+          "interval95"
+        ],
+        "title": "ModelMetric"
+      },
+      "MoistureOut": {
+        "properties": {
+          "field_id": {
+            "type": "integer",
+            "title": "Field Id"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "% VWC"
+          },
+          "target_min": {
+            "type": "number",
+            "title": "Target Min"
+          },
+          "target_max": {
+            "type": "number",
+            "title": "Target Max"
+          },
+          "field_capacity": {
+            "type": "number",
+            "title": "Field Capacity"
+          },
+          "wilting_point": {
+            "type": "number",
+            "title": "Wilting Point"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/MoistureSeries"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "root_zone": {
+            "items": {
+              "$ref": "#/components/schemas/MoisturePoint"
+            },
+            "type": "array",
+            "title": "Root Zone"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last"
+          },
+          "last_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "start",
+          "end",
+          "target_min",
+          "target_max",
+          "field_capacity",
+          "wilting_point",
+          "series",
+          "root_zone",
+          "min",
+          "max",
+          "last",
+          "last_at"
+        ],
+        "title": "MoistureOut"
+      },
+      "MoisturePoint": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "title": "Ts"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "value"
+        ],
+        "title": "MoisturePoint"
+      },
+      "MoistureSeries": {
+        "properties": {
+          "sensor_code": {
+            "type": "string",
+            "title": "Sensor Code"
+          },
+          "depth_cm": {
+            "type": "integer",
+            "title": "Depth Cm"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "online",
+              "stale",
+              "offline"
+            ],
+            "title": "Status"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/MoisturePoint"
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "Hourly; value null where no reading"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sensor_code",
+          "depth_cm",
+          "status",
+          "points"
+        ],
+        "title": "MoistureSeries"
+      },
+      "OverviewOut": {
+        "properties": {
+          "farm": {
+            "$ref": "#/components/schemas/FarmOut"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldSummary"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "sensors": {
+            "items": {
+              "$ref": "#/components/schemas/SensorOut"
+            },
+            "type": "array",
+            "title": "Sensors"
+          },
+          "water_today_m3": {
+            "type": "number",
+            "title": "Water Today M3"
+          },
+          "water_yesterday_m3": {
+            "type": "number",
+            "title": "Water Yesterday M3"
+          },
+          "water_budget_today_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Budget Today M3"
+          },
+          "et0_today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Et0 Today"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationOut"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "farm",
+          "fields",
+          "sensors",
+          "water_today_m3",
+          "water_yesterday_m3",
+          "water_budget_today_m3",
+          "et0_today",
+          "recommendations"
+        ],
+        "title": "OverviewOut"
+      },
+      "PredictionPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "et0_ml": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Et0 Ml"
+          },
+          "et0_ml_interval95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Et0 Ml Interval95"
+          },
+          "et0_physical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Et0 Physical",
+            "description": "FAO-56 ET0 from forecast weather"
+          },
+          "etc_ml_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etc Ml Mm"
+          },
+          "demand_ml_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Ml M3"
+          },
+          "demand_physical_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Physical M3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "et0_ml",
+          "et0_ml_interval95",
+          "et0_physical",
+          "etc_ml_mm",
+          "demand_ml_m3",
+          "demand_physical_m3"
+        ],
+        "title": "PredictionPoint"
+      },
+      "ReadingIn": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "value": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Value",
+            "description": "Volumetric water content, %"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "value"
+        ],
+        "title": "ReadingIn"
+      },
+      "RecommendationOut": {
+        "properties": {
+          "field_id": {
+            "type": "integer",
+            "title": "Field Id"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "irrigate",
+              "monitor",
+              "no_action"
+            ],
+            "title": "Action"
+          },
+          "net_depth_mm": {
+            "type": "number",
+            "title": "Net Depth Mm"
+          },
+          "gross_depth_mm": {
+            "type": "number",
+            "title": "Gross Depth Mm"
+          },
+          "volume_m3": {
+            "type": "number",
+            "title": "Volume M3"
+          },
+          "duration_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration H"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "application_efficiency": {
+            "type": "number",
+            "title": "Application Efficiency"
+          },
+          "depletion_mm": {
+            "type": "number",
+            "title": "Depletion Mm"
+          },
+          "depletion_source": {
+            "type": "string",
+            "enum": [
+              "sensor",
+              "model"
+            ],
+            "title": "Depletion Source"
+          },
+          "raw_mm": {
+            "type": "number",
+            "title": "Raw Mm"
+          },
+          "taw_mm": {
+            "type": "number",
+            "title": "Taw Mm"
+          },
+          "etc_next_24h_mm": {
+            "type": "number",
+            "title": "Etc Next 24H Mm"
+          },
+          "rain_next_24h_mm": {
+            "type": "number",
+            "title": "Rain Next 24H Mm"
+          },
+          "crop_kc": {
+            "type": "number",
+            "title": "Crop Kc"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "FAO-56 root-zone water balance (deterministic)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "generated_at",
+          "action",
+          "net_depth_mm",
+          "gross_depth_mm",
+          "volume_m3",
+          "duration_h",
+          "window_start",
+          "window_end",
+          "application_efficiency",
+          "depletion_mm",
+          "depletion_source",
+          "raw_mm",
+          "taw_mm",
+          "etc_next_24h_mm",
+          "rain_next_24h_mm",
+          "crop_kc",
+          "reasons",
+          "warnings"
+        ],
+        "title": "RecommendationOut"
+      },
+      "SensorOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "field_id": {
+            "type": "integer",
+            "title": "Field Id"
+          },
+          "field_code": {
+            "type": "string",
+            "title": "Field Code"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "depth_cm": {
+            "type": "integer",
+            "title": "Depth Cm"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "online",
+              "stale",
+              "offline"
+            ],
+            "title": "Status"
+          },
+          "last_reading_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reading At"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value",
+            "description": "Volumetric water content, %"
+          },
+          "age_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age H"
+          },
+          "battery_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Pct"
+          },
+          "signal_dbm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signal Dbm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "field_id",
+          "field_code",
+          "kind",
+          "depth_cm",
+          "status",
+          "last_reading_at",
+          "last_value",
+          "age_h",
+          "battery_pct",
+          "signal_dbm"
+        ],
+        "title": "SensorOut"
+      },
+      "UsageDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "volume_m3": {
+            "type": "number",
+            "title": "Volume M3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "volume_m3"
+        ],
+        "title": "UsageDay"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WaterAnalyticsOut": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "m³"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldUsage"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "total_m3": {
+            "type": "number",
+            "title": "Total M3"
+          },
+          "previous_total_m3": {
+            "type": "number",
+            "title": "Previous Total M3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "fields",
+          "total_m3",
+          "previous_total_m3"
+        ],
+        "title": "WaterAnalyticsOut"
+      },
+      "WaterBalanceOut": {
+        "properties": {
+          "field_id": {
+            "type": "integer",
+            "title": "Field Id"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "mm"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/BalanceDayOut"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_id",
+          "days"
+        ],
+        "title": "WaterBalanceOut"
+      },
+      "WeatherDayOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "t_max": {
+            "type": "number",
+            "title": "T Max"
+          },
+          "t_min": {
+            "type": "number",
+            "title": "T Min"
+          },
+          "rh_mean": {
+            "type": "number",
+            "title": "Rh Mean"
+          },
+          "wind_2m": {
+            "type": "number",
+            "title": "Wind 2M"
+          },
+          "solar_mj": {
+            "type": "number",
+            "title": "Solar Mj"
+          },
+          "precipitation": {
+            "type": "number",
+            "title": "Precipitation"
+          },
+          "et0": {
+            "type": "number",
+            "title": "Et0"
+          },
+          "is_forecast": {
+            "type": "boolean",
+            "title": "Is Forecast"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "t_max",
+          "t_min",
+          "rh_mean",
+          "wind_2m",
+          "solar_mj",
+          "precipitation",
+          "et0",
+          "is_forecast",
+          "complete"
+        ],
+        "title": "WeatherDayOut"
+      },
+      "WeatherHourOut": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "title": "Ts"
+          },
+          "temperature": {
+            "type": "number",
+            "title": "Temperature"
+          },
+          "humidity": {
+            "type": "number",
+            "title": "Humidity"
+          },
+          "wind_speed": {
+            "type": "number",
+            "title": "Wind Speed"
+          },
+          "wind_direction": {
+            "type": "number",
+            "title": "Wind Direction"
+          },
+          "precipitation": {
+            "type": "number",
+            "title": "Precipitation"
+          },
+          "solar_radiation": {
+            "type": "number",
+            "title": "Solar Radiation"
+          },
+          "is_forecast": {
+            "type": "boolean",
+            "title": "Is Forecast"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "wind_direction",
+          "precipitation",
+          "solar_radiation",
+          "is_forecast"
+        ],
+        "title": "WeatherHourOut"
+      },
+      "WeatherOut": {
+        "properties": {
+          "farm_id": {
+            "type": "integer",
+            "title": "Farm Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "last_sync": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/WeatherHourOut"
+            },
+            "type": "array",
+            "title": "Hours"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WeatherDayOut"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "farm_id",
+          "source",
+          "attribution",
+          "last_sync",
+          "hours",
+          "days"
+        ],
+        "title": "WeatherOut"
+      }
+    }
+  }
+}
